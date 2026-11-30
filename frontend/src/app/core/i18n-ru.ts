@@ -2,6 +2,7 @@ export const RU: Record<string, string> = {
   'skip': 'Перейти к содержимому',
   'brand.tag': 'ОТЕЛЬ · АЛМАТЫ',
   'lang.label': 'Язык',
+  'theme.toLight': 'Включить светлую тему', 'theme.toDark': 'Включить тёмную тему',
   'nav.menu': 'Меню', 'nav.close': 'Закрыть', 'nav.aria': 'Основная навигация',
   'nav.home': 'Главная', 'nav.rooms': 'Номера', 'nav.bookings': 'Мои брони', 'nav.contact': 'Контакты',
   'nav.account': 'Аккаунт', 'nav.logout': 'Выйти', 'nav.signingOut': 'Выходим…',
@@ -12,7 +13,7 @@ export const RU: Record<string, string> = {
   'footer.note': 'Иллюстративные фото объекта и номеров',
 
   'common.checkin': 'Заезд', 'common.checkout': 'Выезд', 'common.guests': 'Гости',
-  'common.nights': 'Ночей', 'common.total': 'Итого', 'common.any': 'Любое',
+  'common.nights': 'Ночей', 'common.total': 'Итого', 'common.selectDate': 'dd/mm/yyyy', 'common.any': 'Любое',
   'common.myBookings': 'Мои брони', 'common.loadingRes': 'Загружаем вашу бронь…',
   'common.night': '/ ночь',
   'common.room': 'Номер {number}',

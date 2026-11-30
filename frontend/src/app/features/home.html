@@ -5,7 +5,7 @@
     <p>{{ 'home.lead' | t }}</p>
     <a class="button button-light" routerLink="/rooms">{{ 'home.explore' | t }} <span aria-hidden="true">↗</span></a>
   </div>
-  <span class="hero-caption">{{ 'home.caption' | t }}</span>
+  <div class="shell hero-meta"><span class="hero-caption">{{ 'home.caption' | t }}</span></div>
 </section>
 <div class="shell hero-search"><app-stay-search (search)="search($event)" /></div>
 

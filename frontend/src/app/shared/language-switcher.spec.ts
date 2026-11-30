@@ -18,16 +18,18 @@ describe('LanguageSwitcher', () => {
     return Array.from(fixture.nativeElement.querySelectorAll('.language-switcher button')) as HTMLButtonElement[];
   }
 
-  it('shows the Kazakh, Russian and English flags with English selected', () => {
+  it('shows a compact KZ | RU | EN switcher with English selected', () => {
     const fixture = TestBed.createComponent(LanguageSwitcher);
     fixture.detectChanges();
     const items = buttons(fixture);
     expect(items.map(button => button.getAttribute('aria-label'))).toEqual(['Қазақша', 'Русский', 'English']);
-    expect(items.every(button => button.querySelector('svg') !== null)).toBe(true);
+    expect(items.map(button => button.textContent?.trim())).toEqual(['KZ', 'RU', 'EN']);
+    expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+    expect(items.map(button => button.classList.contains('active'))).toEqual([false, false, true]);
     expect(items.map(button => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
   });
 
-  it('changes the language of the whole page when a flag is chosen', () => {
+  it('changes the language of the whole page when a language is chosen', () => {
     const card = TestBed.createComponent(RoomCard);
     card.componentRef.setInput('room', room);
     card.detectChanges();

@@ -3,6 +3,7 @@ export const KK: Record<string, string> = {
   'skip': 'Мазмұнға өту',
   'brand.tag': 'ҚОНАҚ ҮЙ · АЛМАТЫ',
   'lang.label': 'Тіл',
+  'theme.toLight': 'Жарық тақырыпқа ауыстыру', 'theme.toDark': 'Қараңғы тақырыпқа ауыстыру',
   'nav.menu': 'Мәзір', 'nav.close': 'Жабу', 'nav.aria': 'Негізгі навигация',
   'nav.home': 'Басты бет', 'nav.rooms': 'Бөлмелер', 'nav.bookings': 'Брондарым', 'nav.contact': 'Байланыс',
   'nav.account': 'Аккаунт', 'nav.logout': 'Шығу', 'nav.signingOut': 'Шығып жатыр…',
@@ -13,7 +14,7 @@ export const KK: Record<string, string> = {
   'footer.note': 'Нысан мен бөлмелердің иллюстрациялық фотолары',
 
   'common.checkin': 'Келу күні', 'common.checkout': 'Кету күні', 'common.guests': 'Қонақтар',
-  'common.nights': 'Түн саны', 'common.total': 'Барлығы', 'common.any': 'Кез келген',
+  'common.nights': 'Түн саны', 'common.total': 'Барлығы', 'common.selectDate': 'dd/mm/yyyy', 'common.any': 'Кез келген',
   'common.myBookings': 'Брондарым', 'common.loadingRes': 'Брон жүктелуде…',
   'common.night': '/ түн',
   'common.room': '{number}-бөлме',

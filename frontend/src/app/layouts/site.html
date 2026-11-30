@@ -26,6 +26,7 @@
         }
       </div>
       <app-language-switcher (changed)="saveLanguage($event)" />
+      <app-theme-toggle />
     </nav>
   </div>
   @if (error()) { <p class="notice error shell" role="alert">{{ error() }}</p> }

@@ -74,8 +74,8 @@
                 [checkIn]="stay().check_in ?? ''" [checkOut]="stay().check_out ?? ''" (pick)="pickDates($event)" />
             }
             <fieldset class="form-stack bare-fieldset" [disabled]="busy()">
-              <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" required /></label>
-              <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" required /></label>
+              <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" [attr.data-empty]="!form.value.check_in" [attr.data-placeholder]="'common.selectDate' | t" required /></label>
+              <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" [attr.data-empty]="!form.value.check_out" [attr.data-placeholder]="'common.selectDate' | t" required /></label>
               <label>{{ 'common.guests' | t }}<input type="number" formControlName="guest_count" min="1" [max]="item.capacity" required /></label>
             </fieldset>
             @if (item.extras?.length) {

@@ -6,8 +6,8 @@
   <aside class="panel filter-panel">
     <h2>{{ 'rooms.refine' | t }}</h2>
     <form [formGroup]="form" (ngSubmit)="search()" class="form-stack">
-      <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" /></label>
-      <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" /></label>
+      <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" [attr.data-empty]="!form.value.check_in" [attr.data-placeholder]="'common.selectDate' | t" /></label>
+      <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" [attr.data-empty]="!form.value.check_out" [attr.data-placeholder]="'common.selectDate' | t" /></label>
       <label>{{ 'common.guests' | t }}<input type="number" formControlName="guests" min="1" max="32767" [placeholder]="'common.any' | t" /></label>
       <label>{{ 'rooms.type' | t }}<select formControlName="room_type"><option [ngValue]="null">{{ 'rooms.allTypes' | t }}</option>
         @for (type of types(); track type.id) { <option [ngValue]="type.id">{{ type.name | content }}</option> }
