@@ -3,6 +3,7 @@ export const EN: Record<string, string> = {
   'skip': 'Skip to content',
   'brand.tag': 'HOTEL · ALMATY',
   'lang.label': 'Language',
+  'theme.toLight': 'Switch to light theme', 'theme.toDark': 'Switch to dark theme',
   'nav.menu': 'Menu', 'nav.close': 'Close', 'nav.aria': 'Main navigation',
   'nav.home': 'Home', 'nav.rooms': 'Rooms', 'nav.bookings': 'My Bookings', 'nav.contact': 'Contact',
   'nav.account': 'Account', 'nav.logout': 'Log out', 'nav.signingOut': 'Signing out…',
@@ -13,7 +14,7 @@ export const EN: Record<string, string> = {
   'footer.note': 'Illustrative property and fallback room photography',
 
   'common.checkin': 'Check-in', 'common.checkout': 'Check-out', 'common.guests': 'Guests',
-  'common.nights': 'Nights', 'common.total': 'Total', 'common.any': 'Any',
+  'common.nights': 'Nights', 'common.total': 'Total', 'common.selectDate': 'dd/mm/yyyy', 'common.any': 'Any',
   'common.myBookings': 'My bookings', 'common.loadingRes': 'Loading your reservation…',
   'common.night': '/ night',
   'common.room': 'Room {number}',

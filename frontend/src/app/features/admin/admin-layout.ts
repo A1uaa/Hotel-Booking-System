@@ -5,11 +5,12 @@ import { NotificationBell } from '../../shared/notifications';
 import { TranslatePipe } from '../../core/i18n';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ThemeToggle } from '../../shared/theme-toggle';
 import { StaffSession } from './admin-session';
 import { mutation } from './admin-state';
 
 @Component({
-  imports: [Avatar, NotificationBell, TranslatePipe, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [ThemeToggle, Avatar, NotificationBell, TranslatePipe, RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="staff-frame">
       <aside class="staff-side">
@@ -34,7 +35,7 @@ import { mutation } from './admin-state';
       <main class="staff-main">
         <header class="staff-top">
           <span>Almaty operations</span>
-          <div><app-notifications [admin]="true" /><details class="account-menu"><summary><app-avatar [photo]="member.profile()?.photo" /> {{ 'nav.account' | t }}</summary><div class="account-panel">
+          <div><app-theme-toggle /><app-notifications [admin]="true" /><details class="account-menu"><summary><app-avatar [photo]="member.profile()?.photo" /> {{ 'nav.account' | t }}</summary><div class="account-panel">
             <a routerLink="/admin/profile">{{ 'member.profile' | t }}</a><a routerLink="/admin/security">{{ 'member.security' | t }}</a><a routerLink="/admin/preferences">{{ 'member.preferences' | t }}</a>
             @if (staff.current()?.capabilities?.activity) { <a routerLink="/admin/activity">{{ 'member.activity' | t }}</a> }
             </div></details><span class="staff-email">{{ staff.current()?.account?.email }}</span>

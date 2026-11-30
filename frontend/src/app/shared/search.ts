@@ -9,8 +9,8 @@ import { hotelToday, stayDates } from './stay';
   imports: [ReactiveFormsModule, TranslatePipe],
   template: `
     <form class="stay-search" [formGroup]="form" (ngSubmit)="submit()">
-      <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" /></label>
-      <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" /></label>
+      <label>{{ 'common.checkin' | t }}<input type="date" formControlName="check_in" [min]="today()" [attr.data-empty]="!form.value.check_in" [attr.data-placeholder]="'common.selectDate' | t" /></label>
+      <label>{{ 'common.checkout' | t }}<input type="date" formControlName="check_out" [min]="form.value.check_in || today()" [attr.data-empty]="!form.value.check_out" [attr.data-placeholder]="'common.selectDate' | t" /></label>
       <label>{{ 'common.guests' | t }}<input type="number" formControlName="guests" min="1" max="32767" /></label>
       <button class="button" type="submit">{{ 'search.find' | t }} <span aria-hidden="true">↗</span></button>
       @if (form.invalid && attempted) {

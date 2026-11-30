@@ -9,10 +9,11 @@ import { apiError } from '../core/api';
 import { Auth } from '../core/auth';
 import { Lang, TranslatePipe } from '../core/i18n';
 import { LanguageSwitcher } from '../shared/language-switcher';
+import { ThemeToggle } from '../shared/theme-toggle';
 
 @Component({
   selector: 'app-site',
-  imports: [Avatar, NotificationBell, RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe, LanguageSwitcher],
+  imports: [Avatar, NotificationBell, RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe, LanguageSwitcher, ThemeToggle],
   templateUrl: './site.html',
 })
 export class Site {
