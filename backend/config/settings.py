@@ -10,22 +10,48 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+from os import environ
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import dotenv_values
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# Read the repository-root .env regardless of the working directory.
+# Explicit process variables take precedence, including explicitly empty values.
+_environment = {**dotenv_values(BASE_DIR.parent / '.env', encoding='utf-8-sig', interpolate=False), **environ}
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^4n6bz1csi-y^90v-n^6@@(=xr=1lbjqaql==aik1=)x48c2lj'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env_list(name):
+    return [item.strip() for item in (_environment.get(name) or '').split(',') if item.strip()]
 
-ALLOWED_HOSTS = []
+
+def env_bool(name, default=False):
+    raw = _environment.get(name)
+    if name not in _environment:
+        return default
+    value = (raw or '').strip().lower()
+    if value in {'true', '1', 'yes', 'on'}:
+        return True
+    if value in {'false', '0', 'no', 'off'}:
+        return False
+    raise ImproperlyConfigured(f'{name} must be a boolean (true/false, 1/0, yes/no, or on/off).')
+
+
+SECRET_KEY = (_environment.get('DJANGO_SECRET_KEY') or '').strip()
+if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5 or SECRET_KEY.startswith('django-insecure-'):
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY must be a unique generated key. See README.md.')
+
+DEBUG = env_bool('DJANGO_DEBUG')
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
+if not DEBUG and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
+    raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must list explicit hosts when DJANGO_DEBUG is false.')
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Application definition
@@ -128,13 +154,13 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOWED_ORIGINS = ['http://localhost:4200']
+CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS')
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 CORS_ALLOW_CREDENTIALS = True
-CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['api.authentication.CsrfSessionAuthentication'],

@@ -7,15 +7,36 @@ This repository contains the initial Angular frontend and Django REST API.
 
 ## Local setup
 
-Use Node.js 24 with npm and Python 3.13. Run the following commands in separate PowerShell terminals from the repository root.
+Use Node.js 24 with npm and Python 3.13. Start from the repository root in PowerShell.
+
+### Local environment
+
+For a new clone or an existing checkout without a root `.env`, run this once. The command generates a unique local signing key without displaying it.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    $hotelSecret = python -c "import secrets; print(secrets.token_urlsafe(64))"
+    if ($LASTEXITCODE -ne 0 -or -not $hotelSecret) { throw "Could not generate a Django secret key." }
+    $hotelConfig = (Get-Content -LiteralPath .env.example -Raw).Replace('DJANGO_SECRET_KEY=', "DJANGO_SECRET_KEY=$hotelSecret")
+    Set-Content -LiteralPath .env -Value $hotelConfig -Encoding utf8
+    Remove-Variable hotelSecret, hotelConfig
+}
+```
+
+If you already have a root `.env`, keep your settings and update the five supported keys from the template. Supply a newly generated key if you used the previous development value. Django reads only the repository-root `.env`, and process environment variables override it. It accepts `true/false`, `1/0`, `yes/no` and `on/off` for `DJANGO_DEBUG`, regardless of case. Keep both dev URLs on `localhost` for session requests. Use comma-separated values for hosts and the two origin lists.
+
+Outside local development, `DJANGO_DEBUG` defaults to false. Django requires a generated signing key and explicit allowed hosts, uses secure session and CSRF cookies, and defaults both origin lists to empty. SQLite and the Asia/Almaty timezone are configured in Django settings.
 
 ### Backend
 
 ```powershell
-cd backend
-python -m venv .venv
+Set-Location backend
+if (-not (Test-Path -LiteralPath .\.venv\Scripts\python.exe)) { python -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_hotel
+# Run createsuperuser once if you need a new administrator.
+.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
@@ -24,12 +45,18 @@ Open [http://localhost:8000/api/health/](http://localhost:8000/api/health/) to c
 ### Frontend
 
 ```powershell
-cd frontend
+Set-Location frontend
 npm.cmd ci
 npm.cmd start
 ```
 
 Open [http://localhost:4200](http://localhost:4200). Django allows requests from this origin. Run `npm.cmd run build` from `frontend/` to check the production build.
+
+Angular's default API URL is `http://localhost:8000/api/`. A custom build takes its API URL from the Angular CLI definition below. Run this optional command in PowerShell 7 from `frontend/`. Keep the trailing slash and configure Django's CORS and CSRF lists with the origin serving that build.
+
+```powershell
+node node_modules/@angular/cli/bin/ng.js build --define 'HOTEL_API_URL="https://hotel.example/api/"'
+```
 
 ## Hotel database and Django Admin
 
