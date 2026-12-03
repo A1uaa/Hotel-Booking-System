@@ -4,7 +4,7 @@
 To design and implement a full-stack web-based Hotel Booking System that automates room discovery, reservation management, front-desk operations, payment recording, and administrative reporting on top of a normalized relational database.
 
 ## 2. Objectives
-1. Design and implement a normalized (3NF) relational database covering guests/users, room types, rooms, room images, bookings, check-ins, payments, extras, favorites, notifications, audit logs, and reviews with enforced primary keys, foreign keys, and validation constraints.
+1. Design and implement a relational database covering user accounts and profiles, room inventory, bookings, extras, payments, payment receipts, favorites, reviews, notifications, audit records, and contact messages. Represent check-in and check-out through booking status transitions.
 2. Develop a Python/Django REST API (`backend/api/`, `backend/hotel/`) supporting authentication, room inventory CRUD, overlap-safe reservations, payment tracking, review moderation, and operational reporting.
 3. Build a responsive Angular/TypeScript Single-Page Application (`frontend/`) with 3-language support (English, Russian, Kazakh), interactive room availability search, member accounts, and a role-based Staff Admin Portal protected by `staffGuard`.
 4. Enforce security and data-integrity controls including RBAC `Capabilities`, database-level date-overlap and payment-total guards, and non-editable guest ratings during review moderation.
@@ -28,5 +28,6 @@ To design and implement a full-stack web-based Hotel Booking System that automat
 
 ## 5. Diagrams
 - **Use-Case Diagram:** [`docs/usecase.png`](usecase.png)
-- **ER Diagram:** [`docs/er.png`](er.png)
+- **ER Diagram** — [PNG](er.png), [SVG](er.svg), [editable Graphviz source](er.dot)
+- **Database reference** — [schema, integrity rules, migrations and seed data](database.md)
 - **Detailed Technical & Feature Notes:** [`docs/IMPROVEMENTS.md`](IMPROVEMENTS.md)
