@@ -30,7 +30,7 @@
   } @empty { <p>{{ 'member.noReviews' | t }}</p> }
   <h2>{{ 'member.eligible' | t }}</h2>
   @for (stay of history.eligible; track stay.id) {
-    <p class="panel" [id]="'stay-' + stay.id">#{{ stay.id }} · {{ stay.check_in }} — {{ stay.check_out }}
+    <p class="panel" [id]="'stay-' + stay.id">#{{ stay.id }} · {{ stay.check_in | hotelDate }} — {{ stay.check_out | hotelDate }}
       <a class="text-link" [routerLink]="['/rooms', stay.room]" fragment="reviews">{{ 'member.write' | t }}</a></p>
   } @empty { <p>{{ 'member.reviewHint' | t }}</p> }
 }

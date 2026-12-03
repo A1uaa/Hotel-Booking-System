@@ -1,7 +1,7 @@
 import { Component, output } from '@angular/core';
 import { Lang, language, LANGUAGES, setLanguage, TranslatePipe } from '../core/i18n';
 
-/** A compact KZ | RU | EN switcher. The choice is remembered in the browser. */
+/** A compact EN | RU | KZ switcher. The choice is remembered in the browser. */
 @Component({
   selector: 'app-language-switcher',
   imports: [TranslatePipe],

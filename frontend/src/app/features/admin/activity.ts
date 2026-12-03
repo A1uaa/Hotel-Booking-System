@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HotelApi } from '../../core/api';
-import { TranslatePipe, language, LOCALES } from '../../core/i18n';
+import { TranslatePipe, language, LOCALES, translate } from '../../core/i18n';
 import { resource } from './admin-state';
 
 interface AuditPage {
@@ -24,7 +24,7 @@ interface AuditPage {
       <div class="staff-table-wrap"><table class="staff-table"><thead><tr>
         <th>{{ 'member.date' | t }}</th><th>{{ 'member.administrator' | t }}</th><th>{{ 'member.action' | t }}</th><th>{{ 'member.entity' | t }}</th><th>{{ 'member.description' | t }}</th>
       </tr></thead><tbody>@for (row of data.results; track row.id) {
-        <tr><td>{{ date(row.created_at) }}</td><td>{{ row.administrator }}</td><td>{{ 'event.' + row.action | t }}</td><td>{{ row.entity }}</td><td>{{ 'event.' + row.description | t }}</td></tr>
+        <tr><td>{{ date(row.created_at) }}</td><td>{{ row.administrator }}</td><td>{{ eventLabel(row.action) }}</td><td>{{ entityLabel(row.entity) }}</td><td>{{ eventLabel(row.description) }}</td></tr>
       } @empty { <tr><td colspan="5">{{ 'member.empty' | t }}</td></tr> }</tbody></table></div>
       <div class="staff-actions"><button class="button outline" [disabled]="page <= 1 || result.loading()" (click)="page=page-1;load()">{{ 'member.previous' | t }}</button>
       <span>{{ page }}</span><button class="button outline" [disabled]="page*25 >= data.count || result.loading()" (click)="page=page+1;load()">{{ 'member.next' | t }}</button></div>
@@ -41,4 +41,16 @@ export class ActivityPage {
     this.result.load(this.api.get<AuditPage>('admin/activity/',{...filters,page:this.page}));
   }
   date(value:string){return new Date(value).toLocaleString(LOCALES[language()],{timeZone:'Asia/Almaty'});}
+  eventLabel(value: string) {
+    const key = 'event.' + value;
+    const label = translate(key);
+    // Earlier audit records can contain free text or event codes outside the current catalog.
+    return label === key ? value : label;
+  }
+  entityLabel(value: string) {
+    const [type, id] = value.split(' #', 2);
+    const key = 'staff.entity.' + type;
+    const label = translate(key);
+    return id && label !== key ? label + ' #' + id : value;
+  }
 }

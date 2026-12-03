@@ -100,9 +100,25 @@ export class HotelApi {
     return this.get<{ csrf_token: string }>('auth/csrf/').pipe(
       switchMap(({ csrf_token }) => this.http.request<T>(method, this.base + path, { body,
         withCredentials: true, headers: { ...headers, 'Accept-Language':untracked(language), 'X-CSRFToken': csrf_token },
-      }).pipe(tap(() => this.changes.next()))),
+      }).pipe(tap(() => {
+        if (!path.startsWith('auth/') && path !== 'admin/login/') this.changes.next();
+      }))),
     );
   }
+}
+
+function serverMessage(item: string): string {
+  const balance = /^The amount exceeds the balance due \(([\d.]+)\)\.$/.exec(item);
+  if (balance) return translate('shell.balanceError', {amount: balance[1]});
+  const state = /^Cannot change a ([a-z ]+) (?:payment|reservation) to ([a-z ]+)\.$/.exec(item);
+  if (state) return translate('shell.statusError', {
+    from: translate('st.' + state[1].replaceAll(' ', '_')), to: translate('st.' + state[2].replaceAll(' ', '_')),
+  });
+  const extras = /^These extras are not offered for this room: (.+)\.$/.exec(item);
+  if (extras) return translate('shell.extraError', {codes: extras[1]});
+  const key = 'api.' + item;
+  const text = translate(key);
+  return text === key ? item : text;
 }
 
 export function apiError(error: unknown): string {
@@ -116,13 +132,19 @@ export function apiError(error: unknown): string {
         current_password: 'current_password', new_password: 'new_password', confirmation: 'confirmation',
       };
       const field = fields[key];
-      const label = field ? translate('member.' + field) : key.replaceAll('_', ' ');
+      const labels: Record<string, string> = {
+        check_in: 'common.checkin', check_out: 'common.checkout', guest_count: 'common.guests',
+        room_type: 'rooms.type', email: 'staff.email', password: 'ac.password', image: 'member.photo',
+        amount: 'staff.amount', status: 'member.status', room_number: 'staff.roomNumber', room: 'nav.rooms',
+        price_per_night: 'staff.nightlyRate', capacity: 'staff.capacity', description: 'member.description',
+      };
+      const labelKey = field ? 'member.' + field : labels[key];
+      const label = labelKey ? translate(labelKey) : '';
       const items = Array.isArray(value) ? value : [value];
       return items.filter((item): item is string => typeof item === 'string')
         .map(item => {
-          const localized = translate('api.' + item);
-          const message = localized === 'api.' + item ? item : localized;
-          return key === 'detail' || key === 'non_field_errors' ? message : label + ' — ' + message;
+          const message = serverMessage(item);
+          return label && label !== labelKey ? label + ' — ' + message : message;
         });
     });
     if (messages.length) return messages.join(' ');

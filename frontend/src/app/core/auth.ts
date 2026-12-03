@@ -2,10 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import { Member } from './member';
 import { Account, Credentials, HotelApi } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
+  private readonly member = inject(Member);
   private readonly api = inject(HotelApi);
   private readonly account = signal<Account | null>(null);
   private readonly initialized = signal(false);
@@ -39,10 +41,11 @@ export class Auth {
   }
 
   logout() {
-    return this.api.logout().pipe(tap(() => this.account.set(null)));
+    return this.api.logout().pipe(tap(() => this.expire()));
   }
 
   expire() {
+    this.member.resetSession();
     this.account.set(null);
     this.initialized.set(true);
   }

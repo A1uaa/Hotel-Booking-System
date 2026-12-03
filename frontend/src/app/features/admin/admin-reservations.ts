@@ -1,3 +1,4 @@
+import { ContentPipe, HotelDatePipe, TranslatePipe, translate } from '../../core/i18n';
 import { HotelApi } from '../../core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
@@ -10,7 +11,7 @@ import { StaffSession } from './admin-session';
 import { mutation, resource } from './admin-state';
 import { ReservationTable } from './reservation-table';
 
-@Component({ imports: [ReactiveFormsModule, ReservationTable], templateUrl: './admin-reservations.html' })
+@Component({ imports: [ContentPipe, HotelDatePipe, TranslatePipe, ReactiveFormsModule, ReservationTable], templateUrl: './admin-reservations.html' })
 export class AdminReservations {
   private readonly api = inject(AdminApi);
   private readonly staff = inject(StaffSession);
@@ -42,9 +43,9 @@ export class AdminReservations {
     this.detail.clear();
     this.payments.clear();
     this.action.feedback.set('');
-    this.action.error.set('');
+    this.action.setError('');
     this.paymentAction.feedback.set('');
-    this.paymentAction.error.set('');
+    this.paymentAction.setError('');
     this.receiptKey = crypto.randomUUID();
         this.paymentForm.reset({ method: 'cash', amount: '', note: '' });
     this.detail.load(this.api.reservation(row.id));
@@ -60,17 +61,17 @@ export class AdminReservations {
 
   record(row: Reservation) {
     const { method, amount, note } = this.paymentForm.getRawValue();
-    if (!(Number(amount) > 0)) { this.paymentAction.error.set('Enter the amount received.'); return; }
-    this.paymentAction.run(this.api.recordPayment(row.id, { method, amount: String(amount), note: note.trim() }, this.receiptKey), 'Payment recorded.', () => {
+    if (!(Number(amount) > 0)) { this.paymentAction.setError('staff.amountError'); return; }
+    this.paymentAction.run(this.api.recordPayment(row.id, { method, amount: String(amount), note: note.trim() }, this.receiptKey), 'event.payment.paid', () => {
       this.receiptKey = crypto.randomUUID();
         this.paymentForm.reset({ method: 'cash', amount: '', note: '' });
       this.refreshDetail(row.id);
     });
   }
   settle(row: Reservation, payment: ManagedPayment, status: 'paid' | 'cancelled' | 'refunded') {
-    const verb = { paid: 'mark as received', cancelled: 'void', refunded: 'refund' }[status];
-    if (!window.confirm('Do you want to ' + verb + ' payment #' + payment.id + ' (' + money(payment.amount) + ')?')) return;
-    this.paymentAction.run(this.api.changePayment(payment.id, status), 'Payment updated.', () => this.refreshDetail(row.id));
+    const action = translate({paid: 'staff.received', refunded: 'staff.refund', cancelled: 'staff.void'}[status]);
+    if (!window.confirm(translate('staff.confirmPayment', {action, id: payment.id, amount: money(payment.amount)}))) return;
+    this.paymentAction.run(this.api.changePayment(payment.id, status), 'member.saved', () => this.refreshDetail(row.id));
   }
   actions(row: Reservation): Booking['status'][] {
     if (row.status === 'pending') return ['confirmed', 'cancelled'];
@@ -79,8 +80,8 @@ export class AdminReservations {
     return [];
   }
   change(row: Reservation, status: Booking['status']) {
-    if (!window.confirm('Set reservation #' + row.id + ' to ' + this.label(status) + '?')) return;
-    this.action.run(this.api.status(row.id, status), 'Reservation updated.', updated => {
+    if (!window.confirm(translate('staff.confirmStatus', {id: row.id, status: this.label(status)}))) return;
+    this.action.run(this.api.status(row.id, status), 'member.saved', updated => {
       this.detail.data.set(updated);
       this.load();
       if (this.canSeePayments()) this.payments.load(this.api.reservationPayments(updated.id));

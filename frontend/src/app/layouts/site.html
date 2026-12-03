@@ -1,36 +1,5 @@
-<a class="skip-link" href="#main">{{ 'skip' | t }}</a>
-<header class="site-header">
-  <div class="shell header-row">
-    <a class="brand" routerLink="/" (click)="menu.set(false)">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><path d="M5 29 16 12l6 9 5-6 10 14H5Z M11 29l6-9 6 9m-2-15 3-5 4 6" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M8 34h26" stroke="currentColor" stroke-width="1.25"/></svg></span>
-      <span><strong>Koktem Park</strong><small>{{ 'brand.tag' | t }}</small></span>
-    </a>
-    <button class="menu-toggle" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="site-navigation">{{ (menu() ? 'nav.close' : 'nav.menu') | t }}</button>
-    <nav id="site-navigation" class="site-nav" [class.open]="menu()" [attr.aria-label]="'nav.aria' | t">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="menu.set(false)">{{ 'nav.home' | t }}</a>
-      <a routerLink="/rooms" routerLinkActive="active" (click)="menu.set(false)">{{ 'nav.rooms' | t }}</a>
-      <a routerLink="/bookings" routerLinkActive="active" (click)="menu.set(false)">{{ 'nav.bookings' | t }}</a>
-      <a routerLink="/contact" routerLinkActive="active" (click)="menu.set(false)">{{ 'nav.contact' | t }}</a>
-      <div class="account">
-        @if (auth.user(); as user) {
-          <app-notifications /><details class="account-menu">
-            <summary><app-avatar [photo]="member.profile()?.photo" /> {{ 'nav.account' | t }}</summary>
-            <div class="account-panel">
-              <span>{{ member.profile()?.first_name || user.email }}</span><a routerLink="/account/profile" (click)="menu.set(false)">{{ 'member.profile' | t }}</a>
-              <button type="button" (click)="logout()" [disabled]="leaving()">{{ (leaving() ? 'nav.signingOut' : 'nav.logout') | t }}</button>
-            </div>
-          </details>
-        } @else {
-          <a routerLink="/login" (click)="menu.set(false)">{{ 'nav.login' | t }}</a>
-          <a class="button button-small" routerLink="/register" (click)="menu.set(false)">{{ 'nav.register' | t }}</a>
-        }
-      </div>
-      <app-language-switcher (changed)="saveLanguage($event)" />
-      <app-theme-toggle />
-    </nav>
-  </div>
-  @if (error()) { <p class="notice error shell" role="alert">{{ error() }}</p> }
-</header>
+<app-hotel-header [groups]="groups()" [signedIn]="!!auth.user()" [busy]="leaving()" (signOut)="logout()" />
+@if (error()) { <p class="notice error shell" role="alert">{{ error() }}</p> }
 <main id="main" tabindex="-1"><router-outlet /></main>
 <footer class="site-footer">
   <div class="shell footer-grid">

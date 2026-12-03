@@ -1,5 +1,5 @@
+import { HotelDatePipe, LOCALES, language, TranslatePipe, translate } from '../../core/i18n';
 import { HotelApi } from '../../core/api';
-import { TranslatePipe, translate } from '../../core/i18n';
 import { Component, computed, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Stars } from '../../shared/stars';
@@ -8,44 +8,44 @@ import { StaffSession } from './admin-session';
 import { mutation, resource } from './admin-state';
 
 @Component({
-  imports: [TranslatePipe, ReactiveFormsModule, Stars],
+  imports: [HotelDatePipe, TranslatePipe, ReactiveFormsModule, Stars],
   template: `
-    <div class="staff-heading"><div><p class="eyebrow">Guests</p><h1>Reviews</h1><p>Read guest feedback and hide a review from the website. A hidden review is kept here and can be shown again.</p></div></div>
+    <div class="staff-heading"><div><h1>{{ 'staff.reviews' | t }}</h1><p>{{ 'staff.reviewHint' | t }}</p></div></div>
     <form class="staff-panel staff-filters" [formGroup]="filter" (ngSubmit)="search()">
-      <label>Search<input formControlName="q" placeholder="Name, email, room or comment" /></label>
-      <label>Visibility<select formControlName="visibility"><option value="">All reviews</option><option value="visible">Visible</option><option value="hidden">Hidden</option></select></label>
-      <label>Rating<select formControlName="rating"><option value="">Any rating</option>@for (star of stars; track star) { <option [value]="star">{{ star }} {{ star === 1 ? 'star' : 'stars' }}</option> }</select></label>
-      <button class="button">Search</button><button class="plain-button" type="button" (click)="clear()">Reset</button>
+      <label>{{ 'member.search' | t }}<input formControlName="q" [placeholder]="'staff.reviewSearch' | t" /></label>
+      <label>{{ 'staff.visibility' | t }}<select formControlName="visibility"><option value="">{{ 'staff.allReviews' | t }}</option><option value="visible">{{ 'staff.visible' | t }}</option><option value="hidden">{{ 'staff.hidden' | t }}</option></select></label>
+      <label>{{ 'staff.rating' | t }}<select formControlName="rating"><option value="">{{ 'staff.anyRating' | t }}</option>@for (star of stars; track star) { <option [value]="star">{{ star }}/5</option> }</select></label>
+      <button class="button">{{ 'member.search' | t }}</button><button class="plain-button" type="button" (click)="clear()">{{ 'staff.reset' | t }}</button>
     </form>
-    @if (action.feedback()) { <p class="notice success" role="status">{{ action.feedback() }}</p> }
+    @if (action.feedback()) { <p class="notice success" role="status">{{ action.feedback() | t }}</p> }
     @if (action.error()) { <p class="notice error" role="alert">{{ action.error() }}</p> }
-    @if (list.loading()) { <p class="notice" role="status">Loading reviews…</p> }
-    @else if (list.error()) { <p class="notice error" role="alert">{{ list.error() }}</p><button class="button outline" (click)="load()">Retry</button> }
+    @if (list.loading()) { <p class="notice" role="status">{{ 'member.loading' | t }}</p> }
+    @else if (list.error()) { <p class="notice error" role="alert">{{ list.error() }}</p><button class="button outline" (click)="load()">{{ 'bk.retry' | t }}</button> }
     @else if (list.data(); as rows) {
       <div class="staff-metrics">
-        <article class="staff-metric"><p>Reviews shown</p><strong>{{ summary().visible }}</strong><small>Visible on the website</small></article>
-        <article class="staff-metric"><p>Average rating</p><strong>{{ summary().average }}</strong><small>Of the visible reviews below</small></article>
-        <article class="staff-metric"><p>Hidden</p><strong>{{ summary().hidden }}</strong><small>Not shown to guests</small></article>
+        <article class="staff-metric"><p>{{ 'staff.shown' | t }}</p><strong>{{ summary().visible }}</strong><small>{{ 'staff.visibleSite' | t }}</small></article>
+        <article class="staff-metric"><p>{{ 'staff.average' | t }}</p><strong>{{ summary().average }}</strong><small>{{ 'staff.visibleBelow' | t }}</small></article>
+        <article class="staff-metric"><p>{{ 'staff.hidden' | t }}</p><strong>{{ summary().hidden }}</strong><small>{{ 'staff.notShown' | t }}</small></article>
       </div>
       <div class="staff-panel staff-table-wrap">
-        <table class="staff-table"><caption>{{ rows.length }} reviews</caption>
-          <thead><tr><th>Review</th><th>Room</th><th>Author</th><th>Rating</th><th>Comment</th><th>Status</th><th>Date</th>
-            @if (canModerate()) { <th><span class="visually-hidden">Actions</span></th> }</tr></thead>
+        <table class="staff-table"><caption>{{ 'staff.reviews' | t }} · {{ rows.length }}</caption>
+          <thead><tr><th>{{ 'staff.review' | t }}</th><th>{{ 'staff.room' | t }}</th><th>{{ 'staff.author' | t }}</th><th>{{ 'staff.rating' | t }}</th><th>{{ 'staff.comment' | t }}</th><th>{{ 'member.status' | t }}</th><th>{{ 'staff.date' | t }}</th>
+            @if (canModerate()) { <th><span class="visually-hidden">{{ 'staff.actions' | t }}</span></th> }</tr></thead>
           <tbody>@for (row of rows; track row.id) {
-            <tr [id]="'review-' + row.id"><th scope="row">#{{ row.id }}</th><td>Room {{ row.room_number }}</td>
-              <td>{{ row.author_name }}@if (row.guest) { <br /><small class="muted">{{ row.guest.email }}</small> } @else { <br /><small class="muted">Visitor</small> }</td>
+            <tr [id]="'review-' + row.id"><th scope="row">#{{ row.id }}</th><td>{{ 'common.room' | t:{number:row.room_number} }}</td>
+              <td>{{ row.author_name }}@if (row.guest) { <br /><small class="muted">{{ row.guest.email }}</small> } @else { <br /><small class="muted">{{ 'staff.visitor' | t }}</small> }</td>
               <td><app-stars [value]="row.rating" /></td>
               <td class="review-comment">{{ row.comment || '—' }}</td>
-              <td><span class="badge" [attr.data-status]="row.is_hidden ? 'hidden' : 'visible'">{{ row.is_hidden ? 'Hidden' : 'Visible' }}</span></td>
-              <td>{{ row.created_at.slice(0, 10) }}</td>
+              <td><span class="badge" [attr.data-status]="row.is_hidden ? 'hidden' : 'visible'">{{ (row.is_hidden ? 'staff.hidden' : 'staff.visible') | t }}</span></td>
+              <td>{{ row.created_at | hotelDate }}</td>
               @if (canModerate()) {
                 <td><div class="staff-actions">
-                  @if (canHide()) { <button class="button button-small outline" (click)="toggle(row)" [disabled]="action.saving()">{{ row.is_hidden ? 'Show' : 'Hide' }}</button> }
+                  @if (canHide()) { <button class="button button-small outline" (click)="toggle(row)" [disabled]="action.saving()">{{ (row.is_hidden ? 'staff.show' : 'staff.hide') | t }}</button> }
                   @if (canDelete()) { <button class="plain-button" (click)="remove(row)" [disabled]="action.saving()">{{ 'member.delete' | t }}</button> }
                 </div></td>
               }
             </tr>
-          } @empty { <tr><td [attr.colspan]="canModerate() ? 8 : 7">No reviews to display.</td></tr> }</tbody>
+          } @empty { <tr><td [attr.colspan]="canModerate() ? 8 : 7">{{ 'staff.noReviews' | t }}</td></tr> }</tbody>
         </table>
       </div>
     }
@@ -67,7 +67,7 @@ export class AdminReviews {
   readonly summary = computed(() => {
     const rows = this.list.data() ?? [];
     const visible = rows.filter(row => !row.is_hidden);
-    const average = visible.length ? (visible.reduce((sum, row) => sum + row.rating, 0) / visible.length).toFixed(1) : '—';
+    const average = visible.length ? (visible.reduce((sum, row) => sum + row.rating, 0) / visible.length).toLocaleString(LOCALES[language()], {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '—';
     return { visible: visible.length, hidden: rows.length - visible.length, average };
   });
 
@@ -77,13 +77,13 @@ export class AdminReviews {
   load() { this.list.load(this.api.reviews(this.applied)); }
 
   remove(row: ManagedReview) {
-    if (!window.confirm(translate('member.deleteConfirm'))) return;
-    this.action.run(this.http.delete('admin/reviews/' + row.id + '/'), translate('member.saved'), () => this.load());
+    if (!window.confirm(translate('staff.removeReview'))) return;
+    this.action.run(this.http.delete('admin/reviews/' + row.id + '/'), 'member.saved', () => this.load());
   }
 
   toggle(row: ManagedReview) {
     const hide = !row.is_hidden;
-    const message = hide ? 'Review hidden from the website.' : 'Review is visible on the website again.';
+    const message = hide ? 'event.review.hidden' : 'event.review.restored';
     this.action.run(this.api.setReviewHidden(row.id, hide), message, () => this.load());
   }
 }

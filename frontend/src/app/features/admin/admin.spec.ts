@@ -25,7 +25,7 @@ describe('Admin routing', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        {provide:Member,useValue:{changes:EMPTY,profile:()=>null,loadProfile:()=>of(null),notifications:()=>of({unread:0,results:[]})}},
+        {provide:Member,useValue:{enterSession:()=>of(null),preferenceError:()=>'',changes:EMPTY,profile:()=>null,loadProfile:()=>of(null),notifications:()=>of({unread:0,results:[]})}},
         { provide: StaffSession, useValue: {
           verify: () => throwError(() => new HttpErrorResponse({ status: 403 })),
         } },
@@ -33,7 +33,7 @@ describe('Admin routing', () => {
     });
     const harness = await RouterTestingHarness.create('/admin/rooms');
     expect(harness.routeNativeElement?.textContent).toContain('Staff sign-in');
-    expect(harness.routeNativeElement?.querySelector('.site-header')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('app-hotel-header')).toBeNull();
   });
 
   it('shows dashboard values returned by Django for an authorized session', async () => {
@@ -44,7 +44,7 @@ describe('Admin routing', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        {provide:Member,useValue:{changes:EMPTY,profile:()=>null,loadProfile:()=>of(null),notifications:()=>of({unread:0,results:[]})}},
+        {provide:Member,useValue:{enterSession:()=>of(null),preferenceError:()=>'',changes:EMPTY,profile:()=>null,loadProfile:()=>of(null),notifications:()=>of({unread:0,results:[]})}},
         { provide: StaffSession, useValue: { verify: () => of(session), current: () => session } },
         { provide: AdminApi, useValue: { dashboard: () => of(dashboard) } },
       ],
@@ -54,6 +54,21 @@ describe('Admin routing', () => {
     expect(harness.routeNativeElement?.textContent).toContain('42,000 ₸');
     expect(harness.routeNativeElement?.querySelector('a[href="/admin/front-desk"]')).toBeTruthy();
   });
+  it('redirects a staff member without audit permission away from a direct activity link', async () => {
+    const limited = {...session, capabilities: {...capabilities, activity: false}};
+    const dashboard = {date:'2026-11-10', total_rooms:9, revenue:'0.00'};
+    TestBed.configureTestingModule({providers: [
+      provideRouter(routes),
+      {provide: Member, useValue: {enterSession:()=>of(null), preferenceError:()=>'', profile:()=>null,
+        changes:EMPTY, notifications:()=>of({unread:0, results:[]})}},
+      {provide: StaffSession, useValue: {verify:()=>of(limited), current:()=>limited}},
+      {provide: AdminApi, useValue: {dashboard:()=>of(dashboard)}},
+    ]});
+    const harness = await RouterTestingHarness.create('/admin/activity');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Hotel dashboard');
+    expect(harness.routeNativeElement?.querySelector('a[href="/admin/activity"]')).toBeNull();
+  });
+
 });
 
 describe('Admin API client', () => {

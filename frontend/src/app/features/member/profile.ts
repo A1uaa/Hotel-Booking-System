@@ -1,19 +1,36 @@
 import { Avatar } from '../../shared/avatar';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Member } from '../../core/member';
-import { TranslatePipe, language, setLanguage } from '../../core/i18n';
+import { TranslatePipe, language } from '../../core/i18n';
 import { resource, mutation } from '../admin/admin-state';
 
 @Component({
   imports: [Avatar, ReactiveFormsModule, TranslatePipe],
-  template: `<article class="panel">
+  template: `<article class="profile-page">
     <h1>{{ 'member.' + mode | t }}</h1>
     @if (result.loading()) { <p role="status">{{ 'member.loading' | t }}</p> }
     @if (result.error()) { <p role="alert" class="notice error">{{ result.error() }}</p><button class="button outline" (click)="load()">{{ 'bk.retry' | t }}</button> }
     @if (mode === 'profile' && result.data(); as profile) {
-      <p>{{ profile.email }} · {{ profile.role }}</p>
+      <p class="muted">{{ 'shell.profileHint' | t }}</p>
+      @if (member.profile() || profile; as person) {
+        <header class="profile-summary"><app-avatar [large]="true" [photo]="person.photo" />
+          <div><h2>{{ (person.first_name + ' ' + person.last_name).trim() || ('member.profile' | t) }}</h2>
+            <span>{{ (person.role === 'Admin' ? 'member.administrator' : 'staff.guest') | t }}</span></div>
+          <button type="button" class="button outline" [attr.aria-expanded]="editing()" [disabled]="action.saving()" (click)="toggleEdit(person)">
+            {{ (editing() ? 'member.close' : 'shell.editProfile') | t }}</button>
+        </header>
+        @if (!editing()) {
+          <dl class="profile-facts">
+            <div><dt>{{ 'member.first' | t }}</dt><dd>{{ person.first_name || '—' }}</dd></div>
+            <div><dt>{{ 'member.last' | t }}</dt><dd>{{ person.last_name || '—' }}</dd></div>
+            <div><dt>{{ 'staff.email' | t }}</dt><dd>{{ person.email }}</dd></div>
+            <div><dt>{{ 'member.phone' | t }}</dt><dd>{{ person.phone || '—' }}</dd></div>
+          </dl>
+        }
+      }
+      @if (editing()) {
       <div class="avatar-editor">
         <app-avatar [large]="true" [photo]="preview() || member.profile()?.photo" />
         <label>{{ 'member.photo' | t }}<input #photoInput type="file" accept="image/jpeg,image/png,image/webp" (change)="select($event)" /></label>
@@ -26,6 +43,7 @@ import { resource, mutation } from '../admin/admin-state';
         <label>{{ 'member.phone' | t }}<input formControlName="phone" maxlength="30" autocomplete="tel" /></label>
         <button class="button" [disabled]="action.saving()">{{ 'member.save' | t }}</button>
       </form>
+    }
     }
     @if (mode === 'preferences') {
       <form class="form-stack" (submit)="$event.preventDefault(); preferences()">
@@ -53,7 +71,8 @@ export class ProfilePage {
   readonly mode = inject(ActivatedRoute).snapshot.data['mode'] as string || 'profile';
   readonly result = resource<import('../../core/member').Profile>();
   readonly action = mutation();
-  readonly lang = signal(language());
+  readonly lang = linkedSignal(language);
+  readonly editing = signal(false);
   readonly file = signal<File | null>(null);
   readonly preview = signal('');
   readonly show = signal(false);
@@ -62,12 +81,23 @@ export class ProfilePage {
   constructor() { this.load(); this.destroy.onDestroy(() => this.clearPreview()); }
   load() {
     this.result.load(this.member.loadProfile().pipe(tap(profile => {
-      this.form.patchValue(profile); this.lang.set(profile.preferred_language);
-      setLanguage(profile.preferred_language);
+      this.form.patchValue(profile);
     })));
   }
-  save() { this.action.run(this.member.saveProfile(this.form.getRawValue()), 'saved', () => {}); }
-  preferences() { this.action.run(this.member.saveProfile({preferred_language:this.lang()}), 'saved', () => setLanguage(this.lang())); }
+  toggleEdit(person: import('../../core/member').Profile) {
+    this.form.reset(person);
+    this.file.set(null);
+    this.clearPreview();
+    this.editing.update(editing => !editing);
+  }
+  save() {
+    this.action.run(this.member.saveProfile(this.form.getRawValue()), 'saved', () => {
+      this.file.set(null);
+      this.clearPreview();
+      this.editing.set(false);
+    });
+  }
+  preferences() { this.action.run(this.member.chooseLanguage(this.lang(), true), 'saved', () => {}); }
   changePassword() {
     this.action.run(this.member.api.post('account/password/', this.password.getRawValue()), 'saved', () => this.password.reset());
   }
@@ -84,4 +114,3 @@ export class ProfilePage {
   private clearPreview() { if (this.preview()) URL.revokeObjectURL(this.preview()); this.preview.set(''); }
 }
 import { tap } from 'rxjs';
-

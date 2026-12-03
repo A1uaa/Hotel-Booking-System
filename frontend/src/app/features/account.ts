@@ -2,6 +2,8 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable, switchMap } from 'rxjs';
+import { Member } from '../core/member';
 import { apiError, HotelApi } from '../core/api';
 import { Auth, safeReturnUrl } from '../core/auth';
 import { TranslatePipe } from '../core/i18n';
@@ -10,6 +12,7 @@ import { TranslatePipe } from '../core/i18n';
 export class AccountPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly member = inject(Member);
   private readonly auth = inject(Auth);
   private readonly api = inject(HotelApi);
   private readonly destroy = inject(DestroyRef);
@@ -33,7 +36,7 @@ export class AccountPage {
     this.busy.set(true);
     const { email, password } = this.form.getRawValue();
     const data = { email: email.trim(), password };
-    const action = this.register ? this.api.register(data) : this.auth.login(data);
+    const action: Observable<unknown> = this.register ? this.api.register(data) : this.auth.login(data).pipe(switchMap(user => this.member.enterSession(user.id)));
     action.pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: () => {
         if (this.register) {

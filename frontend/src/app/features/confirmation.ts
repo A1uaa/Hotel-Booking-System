@@ -3,11 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { apiError, Booking, HotelApi, Payment } from '../core/api';
-import { ContentPipe, translate, TranslatePipe } from '../core/i18n';
+import { HotelDatePipe, ContentPipe, translate, TranslatePipe } from '../core/i18n';
 import { money, statusLabel } from '../shared/stay';
 
 @Component({
-  imports: [RouterLink, TranslatePipe, ContentPipe],
+  imports: [HotelDatePipe, RouterLink, TranslatePipe, ContentPipe],
   template: `
     <section class="shell section narrow">
       @if (loading()) { <p class="notice" role="status">{{ 'common.loadingRes' | t }}</p> }
@@ -17,7 +17,7 @@ import { money, statusLabel } from '../shared/stay';
           <p class="eyebrow">{{ 'bk.res' | t: { id: item.id } }}</p>
           <h1>{{ headline(item) }}</h1>
           <p>{{ 'conf.statusIs' | t }} <strong>{{ label(item.status) }}</strong>.</p>
-          <dl class="facts"><dt>{{ 'common.checkin' | t }}</dt><dd>{{ item.check_in }}</dd><dt>{{ 'common.checkout' | t }}</dt><dd>{{ item.check_out }}</dd>
+          <dl class="facts"><dt>{{ 'common.checkin' | t }}</dt><dd>{{ item.check_in | hotelDate }}</dd><dt>{{ 'common.checkout' | t }}</dt><dd>{{ item.check_out | hotelDate }}</dd>
             <dt>{{ 'common.guests' | t }}</dt><dd>{{ item.guest_count }}</dd>
             @for (extra of item.extras ?? []; track $index) { <dt>{{ extra.name | content }}</dt><dd>{{ extra.included ? ('ex.included' | t) : money(extra.amount) }}</dd> }
             <dt>{{ 'conf.finalTotal' | t }}</dt><dd>{{ money(item.total_price) }}</dd></dl>
@@ -33,7 +33,7 @@ import { money, statusLabel } from '../shared/stay';
             <h2 class="payment-heading">{{ 'conf.history' | t }}</h2>
             <ul class="payment-history">
               @for (payment of payments(); track payment.id) {
-                <li><span>{{ payment.payment_method }}</span><span>{{ money(payment.amount) }}</span><span class="badge" [attr.data-payment]="payment.status">{{ label(payment.status) }}</span></li>
+                <li><span>{{ label(payment.method) }}</span><span>{{ money(payment.amount) }}</span><span class="badge" [attr.data-payment]="payment.status">{{ label(payment.status) }}</span></li>
               }
             </ul>
           }

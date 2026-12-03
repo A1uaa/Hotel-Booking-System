@@ -44,7 +44,7 @@
               <h3 class="review-list-title">{{ 'rd.say' | t }}</h3>
               @for (review of summary.reviews; track review.id) {
                 <article class="review">
-                  <p class="review-head"><app-stars [value]="review.rating" /> <strong>{{ review.author }}</strong> @if (review.verified_stay) { <span class="badge">{{ 'member.verified' | t }}</span> } <small class="muted">{{ review.created_at.slice(0, 10) }}</small></p>
+                  <p class="review-head"><app-stars [value]="review.rating" /> <strong>{{ review.author }}</strong> @if (review.verified_stay) { <span class="badge">{{ 'member.verified' | t }}</span> } <small class="muted">{{ review.created_at | hotelDate }}</small></p>
                   @if (review.comment) { <p>{{ review.comment }}</p> }
                 </article>
               }
@@ -57,7 +57,7 @@
         @if (!item.available) { <p class="notice">{{ 'rd.unavailable' | t }}</p> }
         @else if (review(); as stay) {
           <h3>{{ 'rd.reviewRes' | t }}</h3>
-          <dl class="facts"><dt>{{ 'common.checkin' | t }}</dt><dd>{{ stay.check_in }}</dd><dt>{{ 'common.checkout' | t }}</dt><dd>{{ stay.check_out }}</dd>
+          <dl class="facts"><dt>{{ 'common.checkin' | t }}</dt><dd>{{ stay.check_in | hotelDate }}</dd><dt>{{ 'common.checkout' | t }}</dt><dd>{{ stay.check_out | hotelDate }}</dd>
             <dt>{{ 'common.guests' | t }}</dt><dd>{{ stay.guest_count }}</dd>
             @for (line of extraLines(item, stay.extras ?? [], nights(stay.check_in, stay.check_out), stay.guest_count); track line.code) {
               <dt>{{ line.name | content }}</dt><dd>{{ line.included ? ('ex.included' | t) : money(line.amount) }}</dd>

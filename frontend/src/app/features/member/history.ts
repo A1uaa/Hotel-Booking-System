@@ -3,14 +3,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Member, ReviewHistory, PaymentHistory, Notices, OwnReview } from '../../core/member';
 import { Room } from '../../core/api';
-import { TranslatePipe, translate, language, LOCALES } from '../../core/i18n';
+import { HotelDatePipe, TranslatePipe, translate, language, LOCALES } from '../../core/i18n';
 import { money, statusLabel } from '../../shared/stay';
 import { RoomCard } from '../../shared/room-card';
 import { resource, mutation } from '../admin/admin-state';
 import { StarInput } from '../../shared/stars';
 
 @Component({
-  imports: [RouterLink, FormsModule, TranslatePipe, RoomCard, StarInput],
+  imports: [HotelDatePipe, RouterLink, FormsModule, TranslatePipe, RoomCard, StarInput],
   templateUrl: './history.html',
 })
 export class HistoryPage {

@@ -3,12 +3,13 @@ import { Router } from '@angular/router';
 import { Auth } from '../core/auth';
 import { Member } from '../core/member';
 import { apiError } from '../core/api';
+import { Icon } from './icon';
 import { TranslatePipe } from '../core/i18n';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'app-favorite', imports: [TranslatePipe],
-  template: `<button type="button" class="favorite-button" [attr.aria-label]="'member.favorites' | t" [attr.aria-pressed]="saved()" [disabled]="busy()" (click)="toggle()">{{ saved() ? '♥' : '♡' }}</button>
+  selector: 'app-favorite', imports: [Icon, TranslatePipe],
+  template: `<button type="button" class="favorite-button" [attr.aria-label]="'member.favorites' | t" [attr.aria-pressed]="saved()" [disabled]="busy()" (click)="toggle()"><app-icon name="favorites" /></button>
     @if (error()) { <span role="alert" class="field-error">{{ error() }}</span> }`,
 })
 export class FavoriteButton {
@@ -39,4 +40,3 @@ export class FavoriteButton {
       });
   }
 }
-

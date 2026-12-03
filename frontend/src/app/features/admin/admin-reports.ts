@@ -1,3 +1,4 @@
+import { ContentPipe, HotelDatePipe, LOCALES, language, TranslatePipe } from '../../core/i18n';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { hotelToday, money, statusLabel } from '../../shared/stay';
@@ -5,34 +6,34 @@ import { AdminApi, HotelReport } from './admin-api';
 import { resource } from './admin-state';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ContentPipe, HotelDatePipe, TranslatePipe, ReactiveFormsModule],
   template: `
-    <div class="staff-heading"><div><p class="eyebrow">Performance</p><h1>Reports</h1><p>Review booking activity, reserved room nights, and revenue.</p></div></div>
+    <div class="staff-heading"><div><h1>{{ 'staff.reports' | t }}</h1><p>{{ 'staff.reportHint' | t }}</p></div></div>
     <form class="staff-panel staff-filters" [formGroup]="form" (ngSubmit)="load()">
-      <label>From<input type="date" formControlName="start" required /></label>
-      <label>Through<input type="date" formControlName="end" required [min]="form.value.start || ''" /></label>
-      <button class="button">Run report</button>
-      @if (form.invalid && form.touched) { <p class="field-error">Choose an inclusive date range of up to 366 days.</p> }
+      <label>{{ 'member.from' | t }}<input type="date" formControlName="start" required /></label>
+      <label>{{ 'member.to' | t }}<input type="date" formControlName="end" required [min]="form.value.start || ''" /></label>
+      <button class="button">{{ 'staff.runReport' | t }}</button>
+      @if (form.invalid && form.touched) { <p class="field-error">{{ 'staff.reportRangeError' | t }}</p> }
     </form>
-    @if (result.loading()) { <p class="notice" role="status">Calculating report…</p> }
+    @if (result.loading()) { <p class="notice" role="status">{{ 'member.loading' | t }}</p> }
     @else if (result.error()) { <p class="notice error" role="alert">{{ result.error() }}</p> }
     @else if (result.data(); as report) {
-      <p class="staff-date"><span>REPORT RANGE</span> {{ report.start }} to {{ report.end }}</p>
+      <p class="staff-date"><span>{{ 'staff.range' | t }}</span> {{ report.start | hotelDate }} – {{ report.end | hotelDate }}</p>
       <div class="staff-metrics">
-        <article class="staff-metric"><p>Reservations</p><strong>{{ report.bookings }}</strong><small>Stays intersecting the report range</small></article>
-        <article class="staff-metric"><p>Reserved occupancy</p><strong>{{ report.occupancy_percent }}%</strong><small>{{ report.occupied_nights }} reserved of {{ report.capacity_nights }} inventory nights</small></article>
-        <article class="staff-metric"><p>Revenue</p><strong>{{ money(report.revenue) }}</strong><small>Paid amounts and completed stays without payment records</small></article>
+        <article class="staff-metric"><p>{{ 'staff.reservations' | t }}</p><strong>{{ report.bookings }}</strong><small>{{ 'staff.staysInRange' | t }}</small></article>
+        <article class="staff-metric"><p>{{ 'staff.occupancy' | t }}</p><strong>{{ percent(report.occupancy_percent) }}</strong><small>{{ 'staff.nights' | t:{used:report.occupied_nights,total:report.capacity_nights} }}</small></article>
+        <article class="staff-metric"><p>{{ 'staff.revenue' | t }}</p><strong>{{ money(report.revenue) }}</strong><small>{{ 'staff.revenueHint' | t }}</small></article>
       </div>
       <div class="staff-report-grid">
-        <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>Reservations by status</caption><thead><tr><th>Status</th><th>Bookings</th></tr></thead>
+        <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>{{ 'staff.byStatus' | t }}</caption><thead><tr><th>{{ 'member.status' | t }}</th><th>{{ 'staff.bookings' | t }}</th></tr></thead>
           <tbody>@for (status of statuses; track status) { <tr><th scope="row">{{ label(status) }}</th><td>{{ report.by_status[status] }}</td></tr> }</tbody></table></div>
-        <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>Popular room types</caption><thead><tr><th>Room type</th><th>Bookings</th></tr></thead>
-          <tbody>@for (row of report.popular_room_types; track row.name) { <tr><th scope="row">{{ row.name }}</th><td>{{ row.bookings }}</td></tr> }
-          @empty { <tr><td colspan="2">No non-cancelled bookings in this period.</td></tr> }</tbody></table></div>
+        <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>{{ 'staff.popular' | t }}</caption><thead><tr><th>{{ 'rooms.type' | t }}</th><th>{{ 'staff.bookings' | t }}</th></tr></thead>
+          <tbody>@for (row of report.popular_room_types; track row.name) { <tr><th scope="row">{{ row.name | content }}</th><td>{{ row.bookings }}</td></tr> }
+          @empty { <tr><td colspan="2">{{ 'staff.noBookings' | t }}</td></tr> }</tbody></table></div>
         @if (report.revenue_by_method; as byMethod) {
-          <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>Paid by method</caption><thead><tr><th>Method</th><th>Amount</th></tr></thead>
+          <div class="staff-panel staff-table-wrap"><table class="staff-table"><caption>{{ 'staff.byMethod' | t }}</caption><thead><tr><th>{{ 'staff.method' | t }}</th><th>{{ 'staff.amount' | t }}</th></tr></thead>
             <tbody>@for (method of methods; track method) { <tr><th scope="row">{{ label(method) }}</th><td>{{ money(byMethod[method]) }}</td></tr> }
-            <tr><th scope="row">Refunded</th><td>{{ money(report.refunded ?? 0) }}</td></tr></tbody></table></div>
+            <tr><th scope="row">{{ 'staff.refunded' | t }}</th><td>{{ money(report.refunded ?? 0) }}</td></tr></tbody></table></div>
         }
       </div>
     }
@@ -53,6 +54,9 @@ export class AdminReports {
   readonly statuses = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'] as const;
   readonly label = statusLabel;
   readonly money = money;
+  percent(value: number) {
+    return new Intl.NumberFormat(LOCALES[language()], {style: 'percent', maximumFractionDigits: 2}).format(value / 100);
+  }
   constructor() { this.load(); }
   load() {
     this.form.markAllAsTouched();
