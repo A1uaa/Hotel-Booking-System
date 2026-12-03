@@ -1,6 +1,6 @@
 # Koktem Park Hotel — Hotel Booking and Management System
 
-This repository contains the initial Angular frontend and Django REST API.
+Koktem Park Hotel is a multilingual web application for direct room booking and day-to-day hotel management. Guests use the public site and their account area. Authorized staff use the Angular staff portal and, for selected configuration tasks, Django Admin. See the [project analysis](docs/analysis.md) for the academic scope and diagrams.
 
 - `frontend/` contains the Angular application with routing and SCSS.
 - `backend/` contains the Django project, pinned Python dependencies, and local SQLite database. Migrations create `backend/db.sqlite3`.
@@ -98,9 +98,9 @@ Photo sources: [Hotel](https://images.unsplash.com/photo-1542314831-068cd1dbfeeb
 
 ## Ratings and feedback
 
-Anyone can leave feedback on a room, signed in or not and without a booking: 1-5 stars, an optional name and an optional comment. The rooms page shows each room's average rating and review count. Opening a room shows a **Rating** section (average score and the share of each star rating) and a **Feedback** section (the form and the list of reviews). Staff hide or restore a review under **Reviews** in the staff portal; hidden reviews are not shown or counted. Posting is limited to 10 reviews per hour per user or IP (`DEFAULT_THROTTLE_RATES` in `backend/config/settings.py`), and a signed-in user can review a room once.
+The rooms page shows each room's average rating and review count. Room details show the distribution of star ratings and published feedback. To write a **Verified Stay** review, sign in and select your own checked-out booking for that room. Each eligible booking supports one review with a rating from 1 to 5 and an optional comment. Legacy reviews without a linked stay can still appear without the badge.
 
-After pulling these changes run `manage.py migrate` (migration `0005` moves reviews from bookings to rooms; the earlier booking-based reviews are dropped). Run `manage.py test api.test_reviews` and, in `frontend/`, `npm test -- --watch=false` to check them.
+Authorized staff can hide, restore or delete reviews under **Reviews** in the staff portal. Public lists and aggregates exclude hidden reviews. Review submissions are limited to 10 per hour for a signed-in user. For targeted backend tests, run `manage.py test api.test_reviews`. See the [review workflow](docs/use-cases.md#4-submit-a-verified-stay-review-after-checkout) and [database migration history](docs/database.md#migration-history) for details.
 
 ## Extras
 
