@@ -18,15 +18,15 @@ describe('LanguageSwitcher', () => {
     return Array.from(fixture.nativeElement.querySelectorAll('.language-switcher button')) as HTMLButtonElement[];
   }
 
-  it('shows a compact KZ | RU | EN switcher with English selected', () => {
+  it('shows a compact EN | RU | KZ switcher with English selected', () => {
     const fixture = TestBed.createComponent(LanguageSwitcher);
     fixture.detectChanges();
     const items = buttons(fixture);
-    expect(items.map(button => button.getAttribute('aria-label'))).toEqual(['Қазақша', 'Русский', 'English']);
-    expect(items.map(button => button.textContent?.trim())).toEqual(['KZ', 'RU', 'EN']);
+    expect(items.map(button => button.getAttribute('aria-label'))).toEqual(['English', 'Русский', 'Қазақша']);
+    expect(items.map(button => button.textContent?.trim())).toEqual(['EN', 'RU', 'KZ']);
     expect(fixture.nativeElement.querySelector('svg')).toBeNull();
-    expect(items.map(button => button.classList.contains('active'))).toEqual([false, false, true]);
-    expect(items.map(button => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+    expect(items.map(button => button.classList.contains('active'))).toEqual([true, false, false]);
+    expect(items.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
   });
 
   it('changes the language of the whole page when a language is chosen', () => {
@@ -48,12 +48,12 @@ describe('LanguageSwitcher', () => {
     expect(card.nativeElement.textContent).toContain('Рабочий стол');
     expect(card.nativeElement.textContent).toContain('Смотреть номер');
 
-    buttons(fixture)[0].click(); // Kazakh
+    buttons(fixture)[2].click(); // Kazakh
     card.detectChanges();
     expect(card.nativeElement.textContent).toContain('Әзірге пікір жоқ');
     expect(card.nativeElement.textContent).toContain('Стандартты бөлме');
 
-    buttons(fixture)[2].click(); // back to English
+    buttons(fixture)[0].click(); // back to English
     card.detectChanges();
     expect(card.nativeElement.textContent).toContain('No reviews yet');
   });

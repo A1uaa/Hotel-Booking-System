@@ -1,9 +1,19 @@
-import { content, language, LANGUAGES, setLanguage, translate } from './i18n';
+import { content, HotelDatePipe, language, LANGUAGES, setLanguage, translate } from './i18n';
 import { EN } from './i18n-en';
 import { KK } from './i18n-kk';
 import { RU } from './i18n-ru';
 
 describe('i18n', () => {
+  it('spells out the Kazakh month and formats instants in Almaty', () => {
+    const pipe = new HotelDatePipe();
+    setLanguage('kk');
+    try {
+      expect(pipe.transform('2026-12-03')).toBe('2026 жылғы 3 желтоқсан');
+      expect(pipe.transform('2026-12-03T21:00:00Z')).toBe('2026 жылғы 4 желтоқсан');
+    } finally {
+      setLanguage('en');
+    }
+  });
   afterEach(() => setLanguage('en'));
 
   it('starts in English and returns the English text', () => {
@@ -69,6 +79,6 @@ describe('i18n', () => {
   });
 
   it('offers Kazakh, Russian and English', () => {
-    expect([...LANGUAGES]).toEqual(['kk', 'ru', 'en']);
+    expect([...LANGUAGES]).toEqual(['en', 'ru', 'kk']);
   });
 });

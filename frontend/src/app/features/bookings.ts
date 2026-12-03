@@ -3,11 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { apiError, Booking, HotelApi, Room } from '../core/api';
-import { ContentPipe, translate, TranslatePipe } from '../core/i18n';
+import { HotelDatePipe, ContentPipe, translate, TranslatePipe } from '../core/i18n';
 import { imageFallback, roomPhotosFor } from '../shared/photos';
 import { money, statusLabel } from '../shared/stay';
 
-@Component({ imports: [RouterLink, TranslatePipe, ContentPipe], templateUrl: './bookings.html' })
+@Component({ imports: [HotelDatePipe, RouterLink, TranslatePipe, ContentPipe], templateUrl: './bookings.html' })
 export class Bookings {
   private readonly api = inject(HotelApi);
   private readonly destroy = inject(DestroyRef);

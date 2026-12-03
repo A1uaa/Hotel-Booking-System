@@ -81,7 +81,9 @@ Guests tick optional extras (breakfast, parking, late check-out, airport transfe
 
 ## Languages
 
-The site is available in Kazakh, Russian and English. The flag buttons in the header switch the language; the choice is remembered in the browser (`localStorage`, key `koktem.language`) and defaults to English. Texts live in `frontend/src/app/core/i18n-en.ts`, `i18n-ru.ts` and `i18n-kk.ts`; templates use the `t` pipe (`{{ 'nav.home' | t }}`) and code uses `translate()`. Room types, descriptions and amenities come from the database in English; the seeded hotel content is translated in `i18n-content.ts`, and anything not listed there is shown as written. Messages returned by the backend and the staff portal stay in English.
+The guest site and staff portal share the EN, RU and KZ language selector. The header exposes it on wider screens, and the left navigation drawer exposes it at every size. The account preference takes priority when a session starts, followed by the browser's saved choice (`koktem.language`) and English. Language changes take effect immediately and authenticated changes also save to the profile.
+
+The Angular dictionaries in `frontend/src/app/core/` supply the translated interface, with staff labels in `i18n-staff.ts`. Hotel dates use Asia/Almaty and prices are displayed in KZT. The content dictionary translates seeded room text, while custom descriptions and historical free text are displayed as stored.
 
 ## Payments
 

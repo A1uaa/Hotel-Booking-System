@@ -7,7 +7,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { apiError, BookingInput, HotelApi, Room, RoomAvailability, RoomReviews } from '../core/api';
 import { Auth } from '../core/auth';
-import { ContentPipe, translate, TranslatePipe } from '../core/i18n';
+import { HotelDatePipe, ContentPipe, translate, TranslatePipe } from '../core/i18n';
 import { AvailabilityCalendar, CalendarPick } from '../shared/availability-calendar';
 import { imageFallback, roomPhotosFor } from '../shared/photos';
 import { FeedbackForm } from '../shared/feedback-form';
@@ -15,7 +15,7 @@ import { RatingSummary } from '../shared/rating-summary';
 import { Stars } from '../shared/stars';
 import { extraAmount, hotelToday, money, nights, stayDates } from '../shared/stay';
 
-@Component({ imports: [FavoriteButton, ReactiveFormsModule, RouterLink, AvailabilityCalendar, Stars, RatingSummary, FeedbackForm, TranslatePipe, ContentPipe], templateUrl: './room-detail.html' })
+@Component({ imports: [HotelDatePipe, FavoriteButton, ReactiveFormsModule, RouterLink, AvailabilityCalendar, Stars, RatingSummary, FeedbackForm, TranslatePipe, ContentPipe], templateUrl: './room-detail.html' })
 export class RoomDetail {
   private readonly api = inject(HotelApi);
   private readonly auth = inject(Auth);

@@ -1,6 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { Stay } from '../core/api';
-import { language, LOCALES, translate, TranslatePipe } from '../core/i18n';
+import { KAZAKH_MONTHS, KAZAKH_WEEKDAYS, language, LOCALES, translate, TranslatePipe } from '../core/i18n';
 import { addDays, addMonths, monthGrid, nightIsBooked, rangeIsFree } from './calendar';
 
 export interface CalendarPick { check_in: string; check_out: string; }
@@ -51,8 +51,16 @@ export class AvailabilityCalendar {
 
   readonly canPrev = computed(() => this.offset() > 0);
   readonly canNext = computed(() => this.offset() < MONTHS_AHEAD - 1);
-  readonly title = computed(() => this.format(this.monthStart(), { month: 'long', year: 'numeric' }));
+  private readonly displayLocale = computed(() => this.locale() ?? LOCALES[language()]);
+  readonly title = computed(() => {
+    const start = this.monthStart();
+    if (this.displayLocale().split('-')[0] === 'kk') {
+      return KAZAKH_MONTHS[Number(start.slice(5, 7)) - 1] + ' ' + start.slice(0, 4);
+    }
+    return this.format(start, { month: 'long', year: 'numeric' });
+  });
   readonly weekdays = computed(() => {
+    if (this.displayLocale().split('-')[0] === 'kk') return KAZAKH_WEEKDAYS;
     // 2024-01-01 is a Monday.
     return Array.from({ length: 7 }, (_, index) => this.format(addDays('2024-01-01', index), { weekday: 'short' }));
   });
@@ -88,6 +96,6 @@ export class AvailabilityCalendar {
   }
 
   private format(iso: string, options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(this.locale() ?? LOCALES[language()], { ...options, timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+    return new Intl.DateTimeFormat(this.displayLocale(), { ...options, timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
   }
 }
