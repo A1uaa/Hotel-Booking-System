@@ -19,6 +19,7 @@ node_modules/
 /frontend/.angular/
 /frontend/dist/
 /backend/media/
+/backend/demo-media/
 /backend/backups/
 *.log
 .pytest_cache/
