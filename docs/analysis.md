@@ -2,7 +2,7 @@
 
 ## 1. Project overview
 
-Koktem Park Hotel is a university project for a single hotel in Almaty. It connects a guest booking website to a staff portal that works with the same inventory and reservation records. The system uses an Angular and TypeScript single-page application, a Django REST Framework API, and a local SQLite database. Rates and payment records are denominated in KZT. Operational dates use the Asia/Almaty time zone. See the [setup guide](../README.md), [API reference](../backend/API.md) and [technical improvement report](IMPROVEMENTS.md).
+Koktem Park Hotel is a university project for a single hotel in Almaty. It connects a guest booking website to a staff portal that works with the same inventory and reservation records. The system uses an Angular and TypeScript single-page application, a Django REST Framework API, and a local SQLite database. Rates and payment records are denominated in KZT. Operational dates use the Asia/Almaty time zone. See the [architecture diagram and technology reference](architecture.md), [setup guide](../README.md), [API reference](../backend/API.md) and [technical improvement report](IMPROVEMENTS.md).
 
 ## 2. Project aim
 

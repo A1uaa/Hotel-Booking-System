@@ -79,6 +79,8 @@ The local SQLite database is `backend/db.sqlite3`. To inspect it through Django,
 
 See [the backend API reference](backend/API.md) for endpoints, examples, and Angular session and CSRF integration.
 
+See [Architecture and Technologies](docs/architecture.md) for the system diagram, request flows, technology choices, and verified development versions.
+
 ## Customer website
 
 The Angular site uses the live Django catalog, sessions, bookings, and contact API. Open `http://localhost:4200` after starting both servers. Keep both development URLs on `localhost`. Django's development CORS and CSRF settings allow Angular on port 4200.
