@@ -1,21 +1,87 @@
-# Koktem Park Hotel — Hotel Booking and Management System
+# Koktem Park Hotel Booking System
 
-This repository contains the initial Angular frontend and Django REST API.
+- **Lecture day and time** — Thursday, 16:00–19:00
+- **Group number** — 12
+- **Group name** — [To confirm]
+- **Team number** — 12 (pending confirmation)
 
-- `frontend/` contains the Angular application with routing and SCSS.
-- `backend/` contains the Django project, pinned Python dependencies, and local SQLite database. Migrations create `backend/db.sqlite3`.
+### Team Members
+
+| Student ID | GitHub Username | Role | My Contribution |
+| --- | --- | --- | --- |
+| 24B031838 | kenzhebayayala | Systems Analysis & Requirements | Implemented and documented simulated payment and room availability workflows, with regression tests. [Commit `7498937`](https://github.com/A1uaa/Hotel-Booking-System/commit/7498937248206bac17a90179e0f6e38255d23d5b) |
+| 24B031663 | A1uaa | Data & Database | Rebuilt the ER diagram and documented SQLite relationships, booking overlap and payment-total triggers, and migration history. [Database design](docs/database.md), local commit `0469f5c`. |
+| 24B031708 | erkebulan7 | Application & Development | **Assigned:** Application development, frontend–backend integration, and implementation of hotel booking workflows. |
+| 25B032139 | kulimsire07 | Architecture & Security | Added the initial environment template, AI-use disclosure, project analysis, and seed guide. [Commit `5db0e2f`](https://github.com/A1uaa/Hotel-Booking-System/commit/5db0e2ffec5fd3e914708454ca378eaf8f92ed7b) |
+| 24B0316662 | binur-lab | Testing & QA | **Assigned:** Functional and regression testing, defect reporting, and verification of guest and administrator workflows. |
+| 24B050476 | aayareina | Analytics & Integration | **Assigned:** Dashboard analytics, reporting, system integration, and verification of operational statistics. |
+
+## Project overview
+
+Koktem Park Hotel is a multilingual web application for direct room booking and day-to-day hotel management. Guests use the public site and their account area. Authorized staff use the Angular staff portal and Django Admin for selected configuration tasks.
+
+## Demonstration components
+
+| Component | Status (Works / Partly / Missing) | What is implemented | Relevant source code |
+| --- | --- | --- | --- |
+| At least five functions | Works | Registration and sign-in, room discovery, booking with extras, simulated payments, booking history and cancellation, and Verified Stay reviews | [Guest routes](frontend/src/app/app.routes.ts) · [REST routes](backend/api/urls.py) · [Booking and payment services](backend/api/services.py) |
+| Multi-language support | Works | English, Russian and Kazakh in the guest and Angular staff interfaces, with persisted account preferences | [Localization](frontend/src/app/core/i18n.ts) · [Staff translations](frontend/src/app/core/i18n-staff.ts) · [Preferences](frontend/src/app/core/member.ts) |
+| Search and filtering | Works | Filter available rooms by date, guest count, room type and price, with a room-level availability calendar | [Room search](frontend/src/app/features/rooms.ts) · [Catalog API](backend/api/views.py) · [Calendar](frontend/src/app/shared/availability-calendar.ts) |
+| Admin panel | Works | Staff authentication and permissions, dashboard, rooms, reservations, guests, front desk, payments, moderation, reports and Activity Log | [Staff routes](frontend/src/app/features/admin/admin.routes.ts) · [Staff API](backend/api/management_urls.py) · [Permissions](backend/api/management_permissions.py) |
+
+These statuses describe the implemented workflows. The [verification report](docs/ui-review/README.md#проверка) and [use-case reference](docs/use-cases.md) record the available evidence.
+
+## Repository structure and documentation
+
+- [Source index](src/README.md) maps the root `src/` directory to the Angular and Django code in `frontend/` and `backend/`.
+- [Inventory and demo guide](seed/README.md) explains the root `seed/` directory and the opt-in demo setup.
+- [Project analysis](docs/analysis.md) covers the aim, objectives, competitor comparison, and SWOT.
+- [ER diagram](docs/er.svg) and [database documentation](docs/database.md) cover the schema, constraints, triggers, and migrations.
+- [Use-case diagram](docs/usecase.svg) and [use-case catalog](docs/use-cases.md) cover supported workflows and permissions.
+- [Architecture diagram](docs/architecture.svg) and [architecture documentation](docs/architecture.md) explain the technology and how the tiers communicate.
 
 ## Local setup
 
-Use Node.js 24 with npm and Python 3.13. Run the following commands in separate PowerShell terminals from the repository root.
+Use Node.js 24 with npm and Python 3.13. Start from the repository root in PowerShell. The following versions were verified in the development workspace. See [Architecture and Technologies](docs/architecture.md#verified-development-versions) for declarations, lockfile versions, and additional tools.
+
+| Tool or dependency | Verified version |
+| --- | --- |
+| Python | 3.13.0 |
+| Django | 5.2.19 |
+| Django REST Framework | 3.18.3 |
+| SQLite | 3.45.3 through Python |
+| Node.js and npm | 24.13.1 and 11.8.0 |
+| Angular and Angular CLI | 21.2.26 and 21.2.29 |
+| TypeScript | 5.9.3 |
+
+### Local environment
+
+For a new clone or an existing checkout without a root `.env`, run this once. The command generates a unique local signing key without displaying it.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    $hotelSecret = python -c "import secrets; print(secrets.token_urlsafe(64))"
+    if ($LASTEXITCODE -ne 0 -or -not $hotelSecret) { throw "Could not generate a Django secret key." }
+    $hotelConfig = (Get-Content -LiteralPath .env.example -Raw).Replace('DJANGO_SECRET_KEY=', "DJANGO_SECRET_KEY=$hotelSecret")
+    Set-Content -LiteralPath .env -Value $hotelConfig -Encoding utf8
+    Remove-Variable hotelSecret, hotelConfig
+}
+```
+
+If you already have a root `.env`, keep your settings and update the five supported keys from the template. Supply a newly generated key if you used the previous development value. Django reads only the repository-root `.env`, and process environment variables override it. It accepts `true/false`, `1/0`, `yes/no` and `on/off` for `DJANGO_DEBUG`, regardless of case. Keep both dev URLs on `localhost` for session requests. Use comma-separated values for hosts and the two origin lists.
+
+Outside local development, `DJANGO_DEBUG` defaults to false. Django requires a generated signing key and explicit allowed hosts, uses secure session and CSRF cookies, and defaults both origin lists to empty. SQLite and the Asia/Almaty timezone are configured in Django settings.
+
+Keep `.env` local. The [environment template](.env.example) lists the supported configuration keys. Use the [demo setup](#demo-accounts-and-scenarios) for an isolated SQLite database.
 
 ### Backend
 
 ```powershell
-cd backend
-python -m venv .venv
+Set-Location backend
+if (-not (Test-Path -LiteralPath .\.venv\Scripts\python.exe)) { python -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_hotel
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
@@ -24,23 +90,24 @@ Open [http://localhost:8000/api/health/](http://localhost:8000/api/health/) to c
 ### Frontend
 
 ```powershell
-cd frontend
+Set-Location frontend
 npm.cmd ci
 npm.cmd start
 ```
 
 Open [http://localhost:4200](http://localhost:4200). Django allows requests from this origin. Run `npm.cmd run build` from `frontend/` to check the production build.
 
-## Hotel database and Django Admin
-
-From `backend/`, apply migrations and load the sample inventory and roles.
+Angular's default API URL is `http://localhost:8000/api/`. A custom build takes its API URL from the Angular CLI definition below. Run this optional command in PowerShell 7 from `frontend/`. Keep the trailing slash and configure Django's CORS and CSRF lists with the origin serving that build.
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_hotel
-.\.venv\Scripts\python.exe manage.py createsuperuser
-.\.venv\Scripts\python.exe manage.py runserver
+node node_modules/@angular/cli/bin/ng.js build --define 'HOTEL_API_URL="https://hotel.example/api/"'
 ```
+
+## Demo accounts and scenarios
+
+For the assessed demo, follow the [isolated local demo instructions](seed/README.md#initialize-the-demo). Use `config.demo_settings` for migrations, inventory seed, demo initialization, and backend startup. This uses `backend/demo.sqlite3` and creates a synthetic guest and a permissioned staff user after you supply local passwords. The seeded bookings cover booking history, a simulated deposit, today's arrival and departure, and a stay eligible for Verified Stay feedback.
+
+## Hotel database and Django Admin
 
 Sign in at [http://localhost:8000/admin/](http://localhost:8000/admin/) to browse the hotel tables and manage users and groups. To grant hotel management access to a regular account, enable Staff status and assign the Admin group. The Guest group grants no Django Admin permissions.
 
@@ -51,6 +118,8 @@ The local SQLite database is `backend/db.sqlite3`. To inspect it through Django,
 ## REST API
 
 See [the backend API reference](backend/API.md) for endpoints, examples, and Angular session and CSRF integration.
+
+See [Architecture and Technologies](docs/architecture.md) for the system diagram, request flows, technology choices, and verified development versions.
 
 ## Customer website
 
@@ -71,9 +140,9 @@ Photo sources: [Hotel](https://images.unsplash.com/photo-1542314831-068cd1dbfeeb
 
 ## Ratings and feedback
 
-Anyone can leave feedback on a room, signed in or not and without a booking: 1-5 stars, an optional name and an optional comment. The rooms page shows each room's average rating and review count. Opening a room shows a **Rating** section (average score and the share of each star rating) and a **Feedback** section (the form and the list of reviews). Staff hide or restore a review under **Reviews** in the staff portal; hidden reviews are not shown or counted. Posting is limited to 10 reviews per hour per user or IP (`DEFAULT_THROTTLE_RATES` in `backend/config/settings.py`), and a signed-in user can review a room once.
+The rooms page shows each room's average rating and review count. Room details show the distribution of star ratings and published feedback. To write a **Verified Stay** review, sign in and select your own checked-out booking for that room. Each eligible booking supports one review with a rating from 1 to 5 and an optional comment. Legacy reviews without a linked stay can still appear without the badge.
 
-After pulling these changes run `manage.py migrate` (migration `0005` moves reviews from bookings to rooms; the earlier booking-based reviews are dropped). Run `manage.py test api.test_reviews` and, in `frontend/`, `npm test -- --watch=false` to check them.
+Authorized staff can hide, restore or delete reviews under **Reviews** in the staff portal. Public lists and aggregates exclude hidden reviews. Review submissions are limited to 10 per hour for a signed-in user. For targeted backend tests, run `manage.py test api.test_reviews`. See the [review workflow](docs/use-cases.md#4-submit-a-verified-stay-review-after-checkout) and [database migration history](docs/database.md#migration-history) for details.
 
 ## Extras
 
@@ -105,7 +174,7 @@ To create the first administrator, run from `backend/`:
 .\.venv\Scripts\python.exe manage.py createsuperuser
 ```
 
-Supply a unique, nonblank email and choose a password at the prompt. The Angular sign-in uses the email. For a regular manager, create a Django user, enable **Staff status**, assign the **Admin** group, and grant **Can view user** for guest management. The repeatable `seed_hotel` command grants those permissions to the Admin group when provisioning a new environment. Assign only the model permissions needed for restricted staff accounts.
+Supply a unique, nonblank email and choose a password at the prompt. The Angular sign-in uses the email. For a regular manager, create a Django user, enable **Staff status**, and assign the **Admin** group. The `seed_hotel` command gives that group the hotel management permissions and **Can view user** for guest management. Assign only the model permissions needed for restricted staff accounts.
 
 See the [staff API reference](backend/API.md#hotel-management-api) for routes, permissions, status rules, and report definitions.
 
