@@ -27,7 +27,9 @@ To design and implement a full-stack web-based Hotel Booking System that automat
 | • Integrating a real payment gateway (e.g., Kaspi Pay or Stripe) and deploying to PostgreSQL in production.<br>• Adding automated email/SMS booking confirmations and dynamic seasonal pricing. | • Strong competition from global OTAs (Booking.com, Airbnb) with large marketing budgets.<br>• Security risks if environment secrets or RBAC rules are misconfigured during production deployment. |
 
 ## 5. Diagrams
-- **Use-Case Diagram:** [`docs/usecase.png`](usecase.png)
+- **Use-case overview** — [PNG](usecase.png), [SVG](usecase.svg)
+- **Detailed use-case diagrams** — [visitor and guest](usecase-guest.svg), [staff](usecase-staff.svg), [editable diagrams.net source](usecase.drawio)
+- **Use-case reference** — [actors, workflows, permissions and route traceability](use-cases.md)
 - **ER Diagram** — [PNG](er.png), [SVG](er.svg), [editable Graphviz source](er.dot)
 - **Database reference** — [schema, integrity rules, migrations and seed data](database.md)
 - **Detailed Technical & Feature Notes:** [`docs/IMPROVEMENTS.md`](IMPROVEMENTS.md)
